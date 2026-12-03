@@ -14,6 +14,8 @@
       </button>
     </div>
 
+    <div id="cart-error" class="mb-6 hidden rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"></div>
+
     <div id="cart-empty" class="hidden rounded-xl border border-neutral-200 p-8 text-center">
       <p class="text-sm text-neutral-600">Keranjang kamu masih kosong.</p>
       <a href="/koleksi" class="mt-4 inline-block rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800">
@@ -23,15 +25,37 @@
 
     <div id="cart-list" class="space-y-3"></div>
 
-    <div id="cart-summary" class="mt-6 hidden flex items-center justify-between border-t border-neutral-200 pt-6">
-      <span class="text-base font-medium text-neutral-700">Total</span>
-      <span id="cart-total" class="text-xl font-bold text-neutral-900"></span>
+    <div id="cart-summary" class="mt-6 hidden space-y-4 border-t border-neutral-200 pt-6">
+      <div class="flex items-center justify-between">
+        <span class="text-base font-medium text-neutral-700">Total</span>
+        <span id="cart-total" class="text-xl font-bold text-neutral-900"></span>
+      </div>
+      <div class="flex justify-end">
+        <button
+          id="checkout-btn"
+          type="button"
+          class="rounded-lg bg-neutral-900 px-6 py-3 text-sm font-medium text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Checkout via Shopify
+        </button>
+      </div>
     </div>
   </main>
 
   <%- include('../partials/footer') %>
   <script src="/js/cart.js"></script>
   <script>
+    function showError(msg) {
+      const errEl = document.getElementById('cart-error');
+      if (!msg) {
+        errEl.classList.add('hidden');
+        errEl.textContent = '';
+        return;
+      }
+      errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+    }
+
     function renderCart() {
       const items = window.naraCart.getCart();
       const emptyEl = document.getElementById('cart-empty');
@@ -41,6 +65,7 @@
       const totalEl = document.getElementById('cart-total');
 
       listEl.innerHTML = '';
+      showError('');
 
       if (items.length === 0) {
         emptyEl.classList.remove('hidden');
@@ -84,6 +109,33 @@
     document.getElementById('clear-cart').addEventListener('click', () => {
       window.naraCart.clearCart();
       renderCart();
+    });
+
+    document.getElementById('checkout-btn').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const items = window.naraCart.getCart();
+      if (items.length === 0) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+      showError('');
+
+      try {
+        const res = await fetch('/cart/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Checkout gagal.');
+        }
+        window.location.href = data.checkoutUrl;
+      } catch (err) {
+        showError(err.message);
+        btn.disabled = false;
+        btn.textContent = 'Checkout via Shopify';
+      }
     });
 
     renderCart();
