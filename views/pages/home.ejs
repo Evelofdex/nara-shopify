@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { title }) %>
+</head>
+<body class="flex min-h-screen flex-col bg-white text-neutral-900">
+  <%- include('../partials/navbar') %>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
+    <section class="mb-14 rounded-2xl bg-neutral-100 p-8 md:p-14">
+      <h1 class="text-3xl font-bold tracking-tight md:text-5xl">Nara Collection</h1>
+      <p class="mt-4 max-w-xl text-neutral-600">
+        Landing page & katalog produk terhubung langsung dengan Shopify Storefront API.
+      </p>
+      <a href="/koleksi" class="mt-6 inline-block rounded-lg bg-neutral-900 px-5 py-3 text-sm font-medium text-white hover:bg-neutral-800">
+        Lihat Koleksi
+      </a>
+    </section>
+
+    <% if (error) { %>
+      <div class="mb-8 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        <%= error %>
+      </div>
+    <% } %>
+
+    <section>
+      <h2 class="mb-6 text-xl font-semibold">Produk Terbaru</h2>
+      <% if (products.length === 0) { %>
+        <p class="text-sm text-neutral-500">Belum ada produk untuk ditampilkan.</p>
+      <% } else { %>
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <% products.forEach((product) => { %>
+            <a href="/produk/<%= product.handle %>" class="group block overflow-hidden rounded-xl border border-neutral-200 transition hover:shadow-md">
+              <div class="aspect-square bg-neutral-100">
+                <% if (product.image) { %>
+                  <img src="<%= product.image.url %>" alt="<%= product.image.alt %>" class="h-full w-full object-cover transition group-hover:scale-105" />
+                <% } %>
+              </div>
+              <div class="p-4">
+                <h3 class="font-medium text-neutral-900"><%= product.title %></h3>
+                <p class="mt-1 text-sm text-neutral-600"><%= product.priceFormatted %></p>
+              </div>
+            </a>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { title }) %>
+</head>
+<body class="flex min-h-screen flex-col bg-white text-neutral-900">
+  <%- include('../partials/navbar') %>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
+    <% if (error) { %>
+      <div class="mb-8 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        <%= error %>
+      </div>
+    <% } %>
+
+    <% if (!product) { %>
+      <p class="text-sm text-neutral-500">Produk tidak ditemukan.</p>
+    <% } else { %>
+      <div class="grid grid-cols-1 gap-10 md:grid-cols-2">
+        <div class="aspect-square overflow-hidden rounded-2xl bg-neutral-100">
+          <% if (product.featuredImage) { %>
+            <img src="<%= product.featuredImage.url %>" alt="<%= product.featuredImage.altText || product.title %>" class="h-full w-full object-cover" />
+          <% } %>
+        </div>
+        <div>
+          <h1 class="text-3xl font-bold tracking-tight"><%= product.title %></h1>
+          <div class="mt-4 text-sm leading-relaxed text-neutral-600">
+            <%- product.descriptionHtml || '' %>
+          </div>
+          <% if (product.variants?.edges?.length) { %>
+            <div class="mt-6 space-y-2">
+              <p class="text-sm font-medium text-neutral-800">Varian:</p>
+              <ul class="space-y-2">
+                <% product.variants.edges.forEach(({ node }) => { %>
+                  <li class="flex items-center justify-between rounded-lg border border-neutral-200 px-4 py-2 text-sm">
+                    <span><%= node.title %></span>
+                    <span class="font-medium"><%= node.price.currencyCode %> <%= Number(node.price.amount).toLocaleString('id-ID') %></span>
+                  </li>
+                <% }) %>
+              </ul>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('partials/head', { title }) %>
+</head>
+<body class="flex min-h-screen flex-col bg-white text-neutral-900">
+  <%- include('partials/navbar') %>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
+    <% if (error) { %>
+      <div class="mb-8 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        <%= error %>
+      </div>
+    <% } %>
+
+    <% if (!product) { %>
+      <p class="text-sm text-neutral-500">Produk tidak ditemukan.</p>
+    <% } else { %>
+      <div class="grid grid-cols-1 gap-10 md:grid-cols-2">
+        <div class="aspect-square overflow-hidden rounded-2xl bg-neutral-100">
+          <% if (product.image) { %>
+            <img src="<%= product.image.url %>" alt="<%= product.image.alt %>" class="h-full w-full object-cover" />
+          <% } %>
+        </div>
+
+        <div>
+          <h1 class="text-3xl font-bold tracking-tight"><%= product.title %></h1>
+          <p class="mt-2 text-xl font-semibold text-neutral-900"><%= product.priceFormatted %></p>
+
+          <div class="mt-4 text-sm leading-relaxed text-neutral-600">
+            <%- product.descriptionHtml || product.description %>
+          </div>
+
+          <% if (product.variants.length > 0) { %>
+            <div class="mt-6 space-y-2">
+              <p class="text-sm font-medium text-neutral-800">Varian:</p>
+              <ul class="space-y-2">
+                <% product.variants.forEach((variant) => { %>
+                  <li class="flex items-center justify-between rounded-lg border border-neutral-200 px-4 py-2.5 text-sm">
+                    <div>
+                      <span class="font-medium text-neutral-900"><%= variant.title %></span>
+                      <% if (variant.selectedOptions.length > 0) { %>
+                        <span class="ml-2 text-xs text-neutral-500">
+                          (<%= variant.selectedOptions.map((o) => `${o.name}: ${o.value}`).join(', ') %>)
+                        </span>
+                      <% } %>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <span class="font-medium"><%= variant.priceFormatted %></span>
+                      <% if (variant.availableForSale) { %>
+                        <button
+                          type="button"
+                          class="add-to-cart rounded bg-neutral-900 px-3 py-1 text-xs font-medium text-white hover:bg-neutral-800"
+                          data-variant-id="<%= variant.id %>"
+                          data-title="<%= product.title %>"
+                          data-variant-title="<%= variant.title %>"
+                          data-price="<%= variant.price %>"
+                          data-handle="<%= product.handle %>"
+                        >
+                          + Keranjang
+                        </button>
+                      <% } else { %>
+                        <span class="rounded bg-neutral-100 px-2 py-0.5 text-xs text-neutral-500">Habis</span>
+                      <% } %>
+                    </div>
+                  </li>
+                <% }) %>
+              </ul>
+            </div>
+          <% } %>
+
+          <% if (product.metafields.length > 0) { %>
+            <div class="mt-6 space-y-2 border-t border-neutral-200 pt-6">
+              <p class="text-sm font-medium text-neutral-800">Informasi Tambahan:</p>
+              <dl class="space-y-2 text-sm">
+                <% product.metafields.forEach((mf) => { %>
+                  <div class="flex justify-between gap-4">
+                    <dt class="text-neutral-500"><%= mf.key %></dt>
+                    <dd class="font-medium text-neutral-900"><%= mf.value %></dd>
+                  </div>
+                <% }) %>
+              </dl>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+  </main>
+
+  <%- include('partials/footer') %>
+  <script src="/js/cart.js"></script>
+  <script>
+    document.querySelectorAll('.add-to-cart').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.naraCart.addToCart({
+          variantId: btn.dataset.variantId,
+          title: btn.dataset.title,
+          variantTitle: btn.dataset.variantTitle,
+          price: Number(btn.dataset.price),
+          handle: btn.dataset.handle,
+        });
+        btn.textContent = 'Ditambahkan';
+        setTimeout(() => {
+          btn.textContent = '+ Keranjang';
+        }, 1200);
+      });
+    });
+  </script>
+</body>
+</html>
