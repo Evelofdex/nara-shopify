@@ -37,7 +37,7 @@ npm run dev
 npm start
 ```
 
-### Struktur folder (saat ini)
+### Struktur proyek (saat ini)
 ```
 nara-shopify/
 |--- lib/
@@ -53,5 +53,6 @@ nara-shopify/
 .env-example        (tau lah, baru aj ku jelasin)
 .gitignore          (penghapus doksli)
 server.js
+README.md
 ```
 
