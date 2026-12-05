@@ -2,7 +2,12 @@ import * as THREE from 'three';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-// 1. Hero 3D: load /models/tas/sling.glb, berputar halus & bereaksi saat scroll
+// 1. Hero 3D: load /models/tas/sling.glb, auto-spin horizontal + interaksi saat kursor melewati area tas
+let heroAutoSpin = 0.004;   // kecepatan putar otomatis horizontal
+let heroSensitivityX = 3.5; // sensitivitas gerak kiri-kanan saat kursor di area tas
+let heroSensitivityY = 1.5; // sensitivitas gerak atas-bawah saat kursor di area tas
+let heroSmoothness = 0.08;  // kehalusan respon (0.01 - 1.0)
+
 (function initHero3D() {
   const container = document.getElementById('hero-3d-canvas');
   const placeholder = document.getElementById('hero-3d-placeholder');
@@ -73,13 +78,39 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   }
   window.addEventListener('resize', onResize);
 
-  let pointerX = 0;
-  let pointerY = 0;
+  let lastPointerX = null;
+  let lastPointerY = null;
+  let targetRotY = 0;
+  let targetRotX = 0;
+  let isOverBag = false;
+
+  function checkOverBag(clientX, clientY) {
+    const rect = container.getBoundingClientRect();
+    const minX = rect.left + rect.width * 0.2;
+    const maxX = rect.right - rect.width * 0.2;
+    const minY = rect.top;
+    const maxY = rect.top + rect.height * 0.78;
+    return clientX >= minX && clientX <= maxX && clientY >= minY && clientY <= maxY;
+  }
+
   window.addEventListener(
     'pointermove',
     (e) => {
-      pointerX = (e.clientX / window.innerWidth) * 2 - 1;
-      pointerY = (e.clientY / window.innerHeight) * 2 - 1;
+      isOverBag = checkOverBag(e.clientX, e.clientY);
+      if (!isOverBag) {
+        lastPointerX = null;
+        lastPointerY = null;
+        return;
+      }
+
+      if (lastPointerX !== null && lastPointerY !== null) {
+        const deltaX = (e.clientX - lastPointerX) / window.innerWidth;
+        const deltaY = (e.clientY - lastPointerY) / window.innerHeight;
+        targetRotY += deltaX * heroSensitivityX;
+        targetRotX = Math.max(-0.6, Math.min(0.6, targetRotX + deltaY * heroSensitivityY));
+      }
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
     },
     { passive: true }
   );
@@ -87,12 +118,16 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   function animate() {
     requestAnimationFrame(animate);
     if (model) {
-      const scrollProgress = Math.min(window.scrollY / 600, 1);
-      const targetRotY = pointerX * 0.85;
-      const targetRotX = pointerY * 0.35 + scrollProgress * 0.35;
+      targetRotY += heroAutoSpin;
+      if (!isOverBag) {
+        targetRotX += (0 - targetRotX) * 0.04;
+      }
 
-      model.rotation.y += (targetRotY - model.rotation.y) * 0.08;
-      model.rotation.x += (targetRotX - model.rotation.x) * 0.08;
+      const scrollProgress = Math.min(window.scrollY / 600, 1);
+      const goalRotX = targetRotX + scrollProgress * 0.35;
+
+      model.rotation.y += (targetRotY - model.rotation.y) * heroSmoothness;
+      model.rotation.x += (goalRotX - model.rotation.x) * heroSmoothness;
       camera.position.z = 4.2 - scrollProgress * 0.5;
     }
     renderer.render(scene, camera);
