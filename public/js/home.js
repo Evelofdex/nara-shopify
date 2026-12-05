@@ -193,3 +193,32 @@ let productParallaxScale = 1.08;  // zoom gambar saat hover agar tepi tetap rapi
     });
   });
 })();
+
+// 4. Collection Shuffle Reveal: kotak kecil keluar berurutan dari balik kotak utama saat masuk viewport
+(function initCollectionShuffle() {
+  const blocks = document.querySelectorAll('.collection-block');
+  if (!blocks.length) return;
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const items = entry.target.querySelectorAll('.collection-shuffle-item');
+        items.forEach((item, idx) => {
+          item.style.transitionDelay = `${idx * 90}ms`;
+          item.classList.remove(
+            'scale-75',
+            'translate-x-[125%]',
+            '-translate-x-[125%]',
+            '-translate-y-[125%]'
+          );
+          item.classList.add('scale-100', 'translate-x-0', 'translate-y-0');
+        });
+        observer.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.75 }
+  );
+
+  blocks.forEach((block) => observer.observe(block));
+})();
