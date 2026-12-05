@@ -43,15 +43,15 @@ nara-shopify/
 |--- lib/
 |   |--- shopify.js (segala hal API shopify)
 |--- public/
-|   |--- css/ (jujur agk bingung bagian ini buat apa)
-|   |--- js/ (script2 behavior frontend)
-|   |---models/ (model 3D dari Bima)
-|   |---svg/ (file2 svg dari svgrepo, free kok.. moga)
-|--- routes/ (route endpoint, ya gitulah, tau harusny)
-|--- views/ (intinya semua tentang frontend disini)
-.env (ini default gk ada pas nge clone, bikin sendiri ntar)
-.env-example (tau lah, baru aj ku jelasin)
-.gitignore (penghapus doksli)
+|   |--- css/       (jujur agk bingung bagian ini buat apa)
+|   |--- js/        (script2 behavior frontend)
+|   |---models/     (model 3D dari Bima)
+|   |---svg/        (file2 svg dari svgrepo, free kok.. moga)
+|--- routes/        (route endpoint, ya gitulah, tau harusny)
+|--- views/         (intinya semua tentang frontend disini)
+.env                (ini default gk ada pas nge clone, bikin sendiri ntar)
+.env-example        (tau lah, baru aj ku jelasin)
+.gitignore          (penghapus doksli)
 server.js
 ```
 
