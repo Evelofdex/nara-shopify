@@ -3,14 +3,14 @@
 <head>
   <%- include('../partials/head', { title }) %>
 </head>
-<body class="flex min-h-screen flex-col bg-white text-neutral-900">
+<body class="flex min-h-screen flex-col bg-white text-neutral-900 transition-colors dark:bg-neutral-950 dark:text-neutral-100">
   <%# include('../partials/intro') %>
 
   <%- include('../partials/navbar') %>
 
   <main class="flex-1">
     <!-- 1. Hero Section: Placeholder 3D dominan di tengah-atas, teks & tombol di bawah rata tengah -->
-    <section class="relative flex min-h-[80vh] items-end justify-center overflow-hidden bg-neutral-100/70 px-6 pb-12 pt-20 md:pb-16">
+    <section class="relative flex min-h-[80vh] items-end justify-center overflow-hidden bg-neutral-100/70 px-6 pb-12 pt-20 dark:bg-neutral-900/60 md:pb-16">
       <!-- Mount point untuk Hero 3D di belakang teks -->
       <div
         id="hero-3d-canvas"
@@ -20,7 +20,7 @@
       >
         <div
           id="hero-3d-placeholder"
-          class="mb-32 flex h-72 w-72 flex-col items-center justify-center rounded-3xl border border-dashed border-neutral-300 bg-neutral-100/80 p-6 text-center transition-transform duration-150 md:mb-40 md:h-96 md:w-96"
+          class="mb-32 flex h-72 w-72 flex-col items-center justify-center rounded-3xl border border-dashed border-neutral-300 bg-neutral-100/80 p-6 text-center transition-transform duration-150 dark:border-neutral-700 dark:bg-neutral-800/70 md:mb-40 md:h-96 md:w-96"
         >
           <span class="text-xs font-semibold tracking-widest text-neutral-400">3D HERO PLACEHOLDER</span>
           <p class="mt-2 text-[11px] text-neutral-400"><code>#hero-3d-canvas</code></p>
@@ -28,16 +28,16 @@
       </div>
 
       <div class="relative z-10 mx-auto max-w-2xl text-center">
-        <h1 class="text-4xl font-bold tracking-tight text-neutral-950 md:text-5xl">
+        <h1 class="text-4xl font-bold tracking-tight text-neutral-950 dark:text-white md:text-5xl">
           Tas harian minimalis untuk mobilitas tanpa ribet.
         </h1>
-        <p class="mx-auto mt-4 max-w-xl text-base text-neutral-600">
+        <p class="mx-auto mt-4 max-w-xl text-base text-neutral-600 dark:text-neutral-300">
           Satu kalimat tentang Nara: dirancang ringan, tahan cuaca, dan tertata rapi untuk membawa perlengkapan kerjamu setiap hari.
         </p>
         <div class="mt-8 flex justify-center">
           <a
             href="#koleksi"
-            class="inline-block rounded-lg bg-neutral-900 px-6 py-3.5 text-sm font-medium text-white transition hover:bg-neutral-800"
+            class="inline-block rounded-lg bg-neutral-900 px-6 py-3.5 text-sm font-medium text-white transition hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
             Lihat koleksi
           </a>
@@ -54,9 +54,9 @@
     <% } %>
 
     <!-- 2. Section Koleksi Produk -->
-    <section id="koleksi" class="scroll-mt-20 border-t border-neutral-200/70 bg-neutral-50 py-16">
+    <section id="koleksi" class="scroll-mt-20 border-t border-neutral-200/70 bg-neutral-50 py-16 dark:border-neutral-800 dark:bg-neutral-950">
       <div class="mx-auto max-w-6xl px-6">
-      <h2 class="mb-10 text-3xl font-bold tracking-tight">Koleksi Produk</h2>
+      <h2 class="mb-10 text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">Koleksi Produk</h2>
 
       <% if (collections.length === 0) { %>
         <p class="text-sm text-neutral-500">Belum ada koleksi untuk ditampilkan.</p>
@@ -72,11 +72,11 @@
             <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
               <!-- Nama Koleksi di sisi berlawanan dari grid -->
               <div class="md:sticky md:top-28 md:flex-1 <%= isRight ? 'md:order-1 md:text-left' : 'md:order-2 md:text-right' %>">
-                <h3 class="text-4xl font-bold tracking-tight text-neutral-900 md:text-5xl">
+                <h3 class="text-4xl font-bold tracking-tight text-neutral-900 dark:text-white md:text-5xl">
                   <%= col.title %>
                 </h3>
                 <% if (col.description) { %>
-                  <p class="mt-3 text-sm text-neutral-500"><%= col.description %></p>
+                  <p class="mt-3 text-sm text-neutral-500 dark:text-neutral-400"><%= col.description %></p>
                 <% } %>
               </div>
 
@@ -92,21 +92,21 @@
                   <!-- Produk terlaris (kotak besar) -->
                   <a
                     href="/produk/<%= featured.handle %>"
-                    class="product-parallax-card group flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:shadow-md md:col-span-2 <%= isRight ? 'md:order-2' : 'md:order-1' %>"
+                    class="product-parallax-card group flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900 md:col-span-2 <%= isRight ? 'md:order-2' : 'md:order-1' %>"
                   >
-                    <div class="aspect-square flex-1 overflow-hidden bg-neutral-100 md:aspect-[4/3]">
+                    <div class="aspect-square flex-1 overflow-hidden bg-neutral-100 dark:bg-neutral-800 md:aspect-[4/3]">
                       <% if (featured.image) { %>
                         <img src="<%= featured.image.url %>" alt="<%= featured.image.alt %>" class="product-parallax-img h-full w-full object-cover transition-transform duration-150 ease-out" />
                       <% } %>
                     </div>
                     <div class="flex items-center justify-between gap-3 p-3.5">
                       <div>
-                        <span class="inline-block rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600">
+                        <span class="inline-block rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
                           Terlaris
                         </span>
-                        <h4 class="mt-1 text-sm font-semibold text-neutral-900"><%= featured.title %></h4>
+                        <h4 class="mt-1 text-sm font-semibold text-neutral-900 dark:text-white"><%= featured.title %></h4>
                       </div>
-                      <p class="text-sm font-semibold text-neutral-900"><%= featured.priceFormatted %></p>
+                      <p class="text-sm font-semibold text-neutral-900 dark:text-neutral-100"><%= featured.priceFormatted %></p>
                     </div>
                   </a>
 
@@ -115,16 +115,16 @@
                     <% sideProducts.forEach((product) => { %>
                       <a
                         href="/produk/<%= product.handle %>"
-                        class="product-parallax-card group flex flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white transition hover:shadow-md"
+                        class="product-parallax-card group flex flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white transition hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900"
                       >
-                        <div class="aspect-square flex-1 overflow-hidden bg-neutral-100">
+                        <div class="aspect-square flex-1 overflow-hidden bg-neutral-100 dark:bg-neutral-800">
                           <% if (product.image) { %>
                             <img src="<%= product.image.url %>" alt="<%= product.image.alt %>" class="product-parallax-img h-full w-full object-cover transition-transform duration-150 ease-out" />
                           <% } %>
                         </div>
                         <div class="p-2.5">
-                          <h4 class="text-xs font-medium text-neutral-900"><%= product.title %></h4>
-                          <p class="mt-0.5 text-[11px] text-neutral-600"><%= product.priceFormatted %></p>
+                          <h4 class="text-xs font-medium text-neutral-900 dark:text-white"><%= product.title %></h4>
+                          <p class="mt-0.5 text-[11px] text-neutral-600 dark:text-neutral-400"><%= product.priceFormatted %></p>
                         </div>
                       </a>
                     <% }) %>
@@ -138,16 +138,16 @@
                       <% bottomProducts.forEach((product) => { %>
                         <a
                           href="/produk/<%= product.handle %>"
-                          class="product-parallax-card group block overflow-hidden rounded-lg border border-neutral-200 bg-white transition hover:shadow-md"
+                          class="product-parallax-card group block overflow-hidden rounded-lg border border-neutral-200 bg-white transition hover:shadow-md dark:border-neutral-800 dark:bg-neutral-900"
                         >
-                          <div class="aspect-square overflow-hidden bg-neutral-100">
+                          <div class="aspect-square overflow-hidden bg-neutral-100 dark:bg-neutral-800">
                             <% if (product.image) { %>
                               <img src="<%= product.image.url %>" alt="<%= product.image.alt %>" class="product-parallax-img h-full w-full object-cover transition-transform duration-150 ease-out" />
                             <% } %>
                           </div>
                           <div class="p-2.5">
-                            <h4 class="text-xs font-medium text-neutral-900"><%= product.title %></h4>
-                            <p class="mt-0.5 text-[11px] text-neutral-600"><%= product.priceFormatted %></p>
+                            <h4 class="text-xs font-medium text-neutral-900 dark:text-white"><%= product.title %></h4>
+                            <p class="mt-0.5 text-[11px] text-neutral-600 dark:text-neutral-400"><%= product.priceFormatted %></p>
                           </div>
                         </a>
                       <% }) %>
