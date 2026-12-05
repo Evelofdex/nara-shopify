@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 // 1. Hero 3D: load /models/tas/sling.glb, berputar halus & bereaksi saat scroll
 (function initHero3D() {
@@ -49,11 +49,11 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
       const maxDim = Math.max(size.x, size.y, size.z) || 1;
-      const scale = 2.0 / maxDim;
+      const scale = 1.5 / maxDim;
 
       model.scale.setScalar(scale);
       model.position.sub(center.multiplyScalar(scale));
-      model.position.y += 0.25; // sedikit di atas teks bawah
+      model.position.y += 0.65; // sedikit di atas teks bawah
 
       scene.add(model);
       if (placeholder) placeholder.style.display = 'none';
@@ -73,12 +73,26 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
   }
   window.addEventListener('resize', onResize);
 
+  let pointerX = 0;
+  let pointerY = 0;
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      pointerX = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerY = (e.clientY / window.innerHeight) * 2 - 1;
+    },
+    { passive: true }
+  );
+
   function animate() {
     requestAnimationFrame(animate);
     if (model) {
-      model.rotation.y += 0.005;
       const scrollProgress = Math.min(window.scrollY / 600, 1);
-      model.rotation.x = scrollProgress * 0.35;
+      const targetRotY = pointerX * 0.85;
+      const targetRotX = pointerY * 0.35 + scrollProgress * 0.35;
+
+      model.rotation.y += (targetRotY - model.rotation.y) * 0.08;
+      model.rotation.x += (targetRotX - model.rotation.x) * 0.08;
       camera.position.z = 4.2 - scrollProgress * 0.5;
     }
     renderer.render(scene, camera);
