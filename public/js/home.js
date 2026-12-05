@@ -2,29 +2,6 @@ import * as THREE from 'three';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-// 0. Intro Split Curtain: "Selamat Datang di Nara" lalu belah dua masuk ke Home
-(function initIntroReveal() {
-  const overlay = document.getElementById('intro-overlay');
-  const left = document.getElementById('intro-left');
-  const right = document.getElementById('intro-right');
-  const text = document.getElementById('intro-text');
-  if (!overlay || !left || !right || !text) return;
-
-  setTimeout(() => {
-    text.classList.add('opacity-0', 'scale-95');
-
-    setTimeout(() => {
-      overlay.classList.add('pointer-events-none');
-      left.classList.add('-translate-x-full');
-      right.classList.add('translate-x-full');
-
-      setTimeout(() => {
-        overlay.style.display = 'none';
-      }, 1050);
-    }, 300);
-  }, 900);
-})();
-
 // 1. Hero 3D: load /models/tas/sling.glb, auto-spin horizontal + interaksi saat kursor melewati area tas
 let heroAutoSpin = 0.004;   // kecepatan putar otomatis horizontal
 let heroSensitivityX = 3.5; // sensitivitas gerak kiri-kanan saat kursor di area tas
