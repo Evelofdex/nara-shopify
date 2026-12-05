@@ -7,14 +7,7 @@
   <%- include('../partials/navbar') %>
 
   <main class="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
-    <div class="mb-6 flex items-center justify-between">
-      <h1 class="text-3xl font-bold tracking-tight">Keranjang Belanja</h1>
-      <button id="clear-cart" type="button" class="hidden text-sm text-neutral-500 hover:text-neutral-900">
-        Kosongkan
-      </button>
-    </div>
-
-    <div id="cart-error" class="mb-6 hidden rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"></div>
+    <h1 class="mb-6 text-3xl font-bold tracking-tight">Keranjang Belanja</h1>
 
     <div id="cart-empty" class="hidden rounded-xl border border-neutral-200 p-8 text-center">
       <p class="text-sm text-neutral-600">Keranjang kamu masih kosong.</p>
@@ -27,118 +20,68 @@
 
     <div id="cart-summary" class="mt-6 hidden space-y-4 border-t border-neutral-200 pt-6">
       <div class="flex items-center justify-between">
-        <span class="text-base font-medium text-neutral-700">Total</span>
-        <span id="cart-total" class="text-xl font-bold text-neutral-900"></span>
+        <span class="text-base font-medium text-neutral-700">Subtotal</span>
+        <span id="cart-total" class="text-xl font-bold text-neutral-900">Rp 0</span>
       </div>
       <div class="flex justify-end">
-        <button
-          id="checkout-btn"
-          type="button"
-          class="rounded-lg bg-neutral-900 px-6 py-3 text-sm font-medium text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+        <a
+          id="cart-checkout-link"
+          href="#"
+          class="rounded-lg bg-neutral-900 px-6 py-3 text-sm font-medium text-white hover:bg-neutral-800"
         >
           Checkout via Shopify
-        </button>
+        </a>
       </div>
     </div>
   </main>
 
   <%- include('../partials/footer') %>
-  <script src="/js/cart.js"></script>
   <script>
-    function showError(msg) {
-      const errEl = document.getElementById('cart-error');
-      if (!msg) {
-        errEl.classList.add('hidden');
-        errEl.textContent = '';
-        return;
-      }
-      errEl.textContent = msg;
-      errEl.classList.remove('hidden');
-    }
-
-    function renderCart() {
-      const items = window.naraCart.getCart();
+    function renderCartPage(cart) {
       const emptyEl = document.getElementById('cart-empty');
       const listEl = document.getElementById('cart-list');
       const summaryEl = document.getElementById('cart-summary');
-      const clearBtn = document.getElementById('clear-cart');
       const totalEl = document.getElementById('cart-total');
+      const checkoutEl = document.getElementById('cart-checkout-link');
 
+      const items = cart?.items || [];
       listEl.innerHTML = '';
-      showError('');
 
       if (items.length === 0) {
         emptyEl.classList.remove('hidden');
         summaryEl.classList.add('hidden');
-        clearBtn.classList.add('hidden');
         return;
       }
 
       emptyEl.classList.add('hidden');
       summaryEl.classList.remove('hidden');
-      clearBtn.classList.remove('hidden');
 
-      let total = 0;
       items.forEach((item) => {
-        total += item.price * item.qty;
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between rounded-xl border border-neutral-200 px-5 py-4';
         row.innerHTML = `
           <div>
             <a href="/produk/${item.handle}" class="font-medium text-neutral-900 hover:underline">${item.title}</a>
-            <p class="text-xs text-neutral-500">${item.variantTitle} &middot; Qty: ${item.qty}</p>
+            <p class="text-xs text-neutral-500">${item.variantTitle} &middot; Qty: ${item.quantity}</p>
           </div>
           <div class="flex items-center gap-4">
-            <span class="text-sm font-medium">${window.naraCart.formatIDR(item.price * item.qty)}</span>
-            <button type="button" class="text-xs text-red-600 hover:underline" data-remove="${item.variantId}">Hapus</button>
+            <span class="text-sm font-medium">${item.lineTotalFormatted}</span>
+            <button type="button" class="text-xs text-red-600 hover:underline" data-remove="${item.lineId}">Hapus</button>
           </div>
         `;
         listEl.appendChild(row);
       });
 
-      totalEl.textContent = window.naraCart.formatIDR(total);
+      totalEl.textContent = cart.subtotalFormatted;
+      checkoutEl.href = cart.checkoutUrl || '#';
 
       listEl.querySelectorAll('[data-remove]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          window.naraCart.removeFromCart(btn.dataset.remove);
-          renderCart();
-        });
+        btn.addEventListener('click', () => window.naraCart.removeLine(btn.dataset.remove));
       });
     }
 
-    document.getElementById('clear-cart').addEventListener('click', () => {
-      window.naraCart.clearCart();
-      renderCart();
-    });
-
-    document.getElementById('checkout-btn').addEventListener('click', async (e) => {
-      const btn = e.currentTarget;
-      const items = window.naraCart.getCart();
-      if (items.length === 0) return;
-
-      btn.disabled = true;
-      btn.textContent = 'Memproses...';
-      showError('');
-
-      try {
-        const res = await fetch('/cart/checkout', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ items }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || 'Checkout gagal.');
-        }
-        window.location.href = data.checkoutUrl;
-      } catch (err) {
-        showError(err.message);
-        btn.disabled = false;
-        btn.textContent = 'Checkout via Shopify';
-      }
-    });
-
-    renderCart();
+    window.addEventListener('nara:cart-updated', (e) => renderCartPage(e.detail));
+    if (window.naraCart?.getCart()) renderCartPage(window.naraCart.getCart());
   </script>
 </body>
 </html>

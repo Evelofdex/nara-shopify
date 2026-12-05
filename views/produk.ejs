@@ -17,61 +17,78 @@
       <p class="text-sm text-neutral-500">Produk tidak ditemukan.</p>
     <% } else { %>
       <div class="grid grid-cols-1 gap-10 md:grid-cols-2">
-        <div class="aspect-square overflow-hidden rounded-2xl bg-neutral-100">
-          <% if (product.image) { %>
-            <img src="<%= product.image.url %>" alt="<%= product.image.alt %>" class="h-full w-full object-cover" />
-          <% } %>
+        <!-- Viewer 3D 360° Placeholder + Fallback Foto Produk -->
+        <div class="space-y-4">
+          <div
+            id="product-3d-viewer"
+            data-handle="<%= product.handle %>"
+            class="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl border border-dashed border-neutral-300 bg-neutral-100"
+          >
+            <% if (product.image) { %>
+              <img src="<%= product.image.url %>" alt="<%= product.image.alt %>" class="h-full w-full object-cover" />
+            <% } else { %>
+              <div class="p-6 text-center">
+                <span class="rounded-full bg-neutral-900 px-3 py-1 text-[11px] font-medium text-white">3D VIEWER 360°</span>
+                <p class="mt-3 text-xs text-neutral-500">Mount point: <code>#product-3d-viewer</code></p>
+              </div>
+            <% } %>
+            <span class="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-medium text-neutral-700 shadow-sm">
+              3D 360° Placeholder
+            </span>
+          </div>
         </div>
 
         <div>
           <h1 class="text-3xl font-bold tracking-tight"><%= product.title %></h1>
-          <p class="mt-2 text-xl font-semibold text-neutral-900"><%= product.priceFormatted %></p>
+
+          <div class="mt-3 flex items-center gap-3">
+            <p id="product-price" class="text-2xl font-semibold text-neutral-900"><%= product.priceFormatted %></p>
+            <span id="product-stock" class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+              Tersedia
+            </span>
+          </div>
 
           <div class="mt-4 text-sm leading-relaxed text-neutral-600">
             <%- product.descriptionHtml || product.description %>
           </div>
 
+          <!-- Pemilih Varian / Warna -->
           <% if (product.variants.length > 0) { %>
-            <div class="mt-6 space-y-2">
-              <p class="text-sm font-medium text-neutral-800">Varian:</p>
-              <ul class="space-y-2">
-                <% product.variants.forEach((variant) => { %>
-                  <li class="flex items-center justify-between rounded-lg border border-neutral-200 px-4 py-2.5 text-sm">
-                    <div>
-                      <span class="font-medium text-neutral-900"><%= variant.title %></span>
-                      <% if (variant.selectedOptions.length > 0) { %>
-                        <span class="ml-2 text-xs text-neutral-500">
-                          (<%= variant.selectedOptions.map((o) => `${o.name}: ${o.value}`).join(', ') %>)
-                        </span>
-                      <% } %>
-                    </div>
-                    <div class="flex items-center gap-3">
-                      <span class="font-medium"><%= variant.priceFormatted %></span>
-                      <% if (variant.availableForSale) { %>
-                        <button
-                          type="button"
-                          class="add-to-cart rounded bg-neutral-900 px-3 py-1 text-xs font-medium text-white hover:bg-neutral-800"
-                          data-variant-id="<%= variant.id %>"
-                          data-title="<%= product.title %>"
-                          data-variant-title="<%= variant.title %>"
-                          data-price="<%= variant.price %>"
-                          data-handle="<%= product.handle %>"
-                        >
-                          + Keranjang
-                        </button>
-                      <% } else { %>
-                        <span class="rounded bg-neutral-100 px-2 py-0.5 text-xs text-neutral-500">Habis</span>
-                      <% } %>
-                    </div>
-                  </li>
+            <div class="mt-6 space-y-3">
+              <p class="text-sm font-medium text-neutral-800">Pilih Varian / Warna:</p>
+              <div id="variant-selector" class="flex flex-wrap gap-2">
+                <% product.variants.forEach((variant, idx) => { %>
+                  <button
+                    type="button"
+                    class="variant-btn rounded-lg border px-4 py-2 text-sm font-medium transition <%= idx === 0 ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-neutral-800 hover:border-neutral-400' %>"
+                    data-variant-id="<%= variant.id %>"
+                    data-title="<%= variant.title %>"
+                    data-price="<%= variant.priceFormatted %>"
+                    data-available="<%= variant.availableForSale %>"
+                    data-options='<%- JSON.stringify(variant.selectedOptions) %>'
+                  >
+                    <%= variant.title %>
+                  </button>
                 <% }) %>
-              </ul>
+              </div>
+            </div>
+
+            <div class="mt-6">
+              <button
+                id="add-to-cart-btn"
+                type="button"
+                class="w-full rounded-lg bg-neutral-900 py-3.5 text-sm font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Tambah ke Keranjang
+              </button>
+              <p id="product-action-msg" class="mt-2 hidden text-xs text-red-600"></p>
             </div>
           <% } %>
 
-          <% if (product.metafields.length > 0) { %>
-            <div class="mt-6 space-y-2 border-t border-neutral-200 pt-6">
-              <p class="text-sm font-medium text-neutral-800">Informasi Tambahan:</p>
+          <!-- Info Ukuran & Metafields -->
+          <div class="mt-8 space-y-3 border-t border-neutral-200 pt-6">
+            <h2 class="text-sm font-semibold text-neutral-900">Info Ukuran & Spesifikasi</h2>
+            <% if (product.metafields.length > 0) { %>
               <dl class="space-y-2 text-sm">
                 <% product.metafields.forEach((mf) => { %>
                   <div class="flex justify-between gap-4">
@@ -80,31 +97,20 @@
                   </div>
                 <% }) %>
               </dl>
-            </div>
-          <% } %>
+            <% } else { %>
+              <p class="text-xs text-neutral-500">
+                Detail ukuran & material dapat diisi melalui Metafields produk di Shopify Admin.
+              </p>
+            <% } %>
+          </div>
         </div>
       </div>
+
+      <script id="product-variants-data" type="application/json"><%- JSON.stringify(product.variants) %></script>
     <% } %>
   </main>
 
   <%- include('partials/footer') %>
-  <script src="/js/cart.js"></script>
-  <script>
-    document.querySelectorAll('.add-to-cart').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        window.naraCart.addToCart({
-          variantId: btn.dataset.variantId,
-          title: btn.dataset.title,
-          variantTitle: btn.dataset.variantTitle,
-          price: Number(btn.dataset.price),
-          handle: btn.dataset.handle,
-        });
-        btn.textContent = 'Ditambahkan';
-        setTimeout(() => {
-          btn.textContent = '+ Keranjang';
-        }, 1200);
-      });
-    });
-  </script>
+  <script src="/js/produk.js"></script>
 </body>
 </html>

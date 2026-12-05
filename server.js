@@ -30,6 +30,10 @@ app.use((req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`Nara server berjalan di http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Nara server berjalan di http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;

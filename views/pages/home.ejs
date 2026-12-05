@@ -6,25 +6,109 @@
 <body class="flex min-h-screen flex-col bg-white text-neutral-900">
   <%- include('../partials/navbar') %>
 
-  <main class="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
-    <section class="mb-14 rounded-2xl bg-neutral-100 p-8 md:p-14">
-      <h1 class="text-3xl font-bold tracking-tight md:text-5xl">Nara Collection</h1>
-      <p class="mt-4 max-w-xl text-neutral-600">
-        Landing page & katalog produk terhubung langsung dengan Shopify Storefront API.
-      </p>
-      <a href="/koleksi" class="mt-6 inline-block rounded-lg bg-neutral-900 px-5 py-3 text-sm font-medium text-white hover:bg-neutral-800">
-        Lihat Koleksi
-      </a>
+  <main class="flex-1">
+    <!-- 1. Hero Section: Placeholder 3D dominan di tengah-atas, teks & tombol di bawah rata tengah -->
+    <section class="relative flex min-h-[60vh] items-end justify-center overflow-hidden px-6 pb-12 pt-20 md:pb-16">
+      <!-- Mount point untuk Hero 3D di belakang teks -->
+      <div
+        id="hero-3d-canvas"
+        data-scene="hero"
+        data-model="/models/tas/sling.glb"
+        class="pointer-events-none absolute inset-0 z-0 flex items-center justify-center"
+      >
+        <div
+          id="hero-3d-placeholder"
+          class="mb-32 flex h-72 w-72 flex-col items-center justify-center rounded-3xl border border-dashed border-neutral-300 bg-neutral-100/80 p-6 text-center transition-transform duration-150 md:mb-40 md:h-96 md:w-96"
+        >
+          <span class="text-xs font-semibold tracking-widest text-neutral-400">3D HERO PLACEHOLDER</span>
+          <p class="mt-2 text-[11px] text-neutral-400"><code>#hero-3d-canvas</code></p>
+        </div>
+      </div>
+
+      <div class="relative z-10 mx-auto max-w-2xl text-center">
+        <span class="inline-block rounded-full border border-neutral-200 bg-white/80 px-3 py-1 text-xs font-medium text-neutral-600 backdrop-blur">
+          Nara Flagship Carry
+        </span>
+        <h1 class="mt-4 text-4xl font-bold tracking-tight text-neutral-950 md:text-5xl">
+          Tas harian minimalis untuk mobilitas tanpa ribet.
+        </h1>
+        <p class="mx-auto mt-4 max-w-xl text-base text-neutral-600">
+          Satu kalimat tentang Nara: dirancang ringan, tahan cuaca, dan tertata rapi untuk membawa perlengkapan kerjamu setiap hari.
+        </p>
+        <div class="mt-8 flex justify-center">
+          <a
+            href="/koleksi"
+            class="inline-block rounded-lg bg-neutral-900 px-6 py-3.5 text-sm font-medium text-white transition hover:bg-neutral-800"
+          >
+            Lihat koleksi
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Scene Cerita: Scroll membuka tas & memperlihatkan isinya -->
+    <section id="story-section" class="border-y border-neutral-200 bg-neutral-50 py-20">
+      <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-6 md:grid-cols-2">
+        <div
+          id="story-3d-canvas"
+          data-scene="story"
+          class="relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-3xl border border-dashed border-neutral-300 bg-white p-8"
+        >
+          <div class="text-center">
+            <span class="rounded-full bg-neutral-900 px-3 py-1 text-[11px] font-medium text-white">
+              3D STORY PLACEHOLDER
+            </span>
+            <p class="mt-4 text-sm font-semibold text-neutral-800">Animasi Buka Tas Saat Scroll</p>
+            <p class="mt-1 text-xs text-neutral-500">Mount point: <code>#story-3d-canvas</code></p>
+          </div>
+          <div class="mt-6 w-full max-w-xs">
+            <div class="mb-1 flex justify-between text-[11px] text-neutral-500">
+              <span>Tertutup</span>
+              <span id="story-progress-label">0%</span>
+              <span>Terbuka</span>
+            </div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-neutral-200">
+              <div id="story-progress-bar" class="h-full w-0 bg-neutral-900 transition-all duration-75"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <h2 class="text-3xl font-bold tracking-tight text-neutral-900">
+            Dibuka, semua punya tempatnya.
+          </h2>
+          <p class="text-sm leading-relaxed text-neutral-600">
+            Saat kamu scroll bagian ini, model 3D tas akan terbuka perlahan untuk memperlihatkan tata ruang kompartemen di dalamnya.
+          </p>
+          <ul class="space-y-3 text-sm text-neutral-700">
+            <li class="rounded-xl border border-neutral-200 bg-white px-4 py-3">
+              <span class="font-medium text-neutral-900">Kompartemen Laptop 14"</span> — bantalan empuk anti-benturan.
+            </li>
+            <li class="rounded-xl border border-neutral-200 bg-white px-4 py-3">
+              <span class="font-medium text-neutral-900">Slot Botol & Payung</span> — akses cepat di sisi dalam.
+            </li>
+            <li class="rounded-xl border border-neutral-200 bg-white px-4 py-3">
+              <span class="font-medium text-neutral-900">Saku Organiser Depan</span> — kabel, dompet, dan kunci tetap rapi.
+            </li>
+          </ul>
+        </div>
+      </div>
     </section>
 
     <% if (error) { %>
-      <div class="mb-8 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-        <%= error %>
+      <div class="mx-auto mt-8 max-w-6xl px-6">
+        <div class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          <%= error %>
+        </div>
       </div>
     <% } %>
 
-    <section>
-      <h2 class="mb-6 text-xl font-semibold">Produk Terbaru</h2>
+    <!-- Produk Unggulan -->
+    <section class="mx-auto max-w-6xl px-6 py-16">
+      <div class="mb-6 flex items-center justify-between">
+        <h2 class="text-xl font-semibold">Produk Terbaru</h2>
+        <a href="/koleksi" class="text-sm font-medium text-neutral-600 hover:text-neutral-950">Lihat semua →</a>
+      </div>
       <% if (products.length === 0) { %>
         <p class="text-sm text-neutral-500">Belum ada produk untuk ditampilkan.</p>
       <% } else { %>
@@ -48,5 +132,14 @@
   </main>
 
   <%- include('../partials/footer') %>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="/js/home.js"></script>
 </body>
 </html>

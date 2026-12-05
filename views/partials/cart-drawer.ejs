@@ -1,0 +1,30 @@
+<div id="cart-drawer" class="fixed inset-0 z-50 hidden" aria-hidden="true">
+  <div id="cart-drawer-backdrop" class="fixed inset-0 bg-black/40 transition-opacity"></div>
+
+  <aside class="fixed inset-y-0 right-0 flex w-full max-w-md flex-col bg-white shadow-xl">
+    <div class="flex items-center justify-between border-b border-neutral-200 px-6 py-4">
+      <h2 class="text-lg font-semibold text-neutral-900">Keranjang</h2>
+      <button id="close-cart-drawer" type="button" class="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900">
+        ✕
+      </button>
+    </div>
+
+    <div id="drawer-error" class="mx-6 mt-4 hidden rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700"></div>
+
+    <div id="drawer-items" class="flex-1 space-y-4 overflow-y-auto px-6 py-5"></div>
+
+    <div id="drawer-footer" class="border-t border-neutral-200 px-6 py-5">
+      <div class="mb-4 flex items-center justify-between">
+        <span class="text-sm text-neutral-600">Subtotal</span>
+        <span id="drawer-subtotal" class="text-lg font-bold text-neutral-900">Rp 0</span>
+      </div>
+      <a
+        id="drawer-checkout"
+        href="#"
+        class="block w-full rounded-lg bg-neutral-900 py-3 text-center text-sm font-medium text-white hover:bg-neutral-800 pointer-events-none opacity-50"
+      >
+        Checkout
+      </a>
+    </div>
+  </aside>
+</div>

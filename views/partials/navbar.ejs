@@ -1,10 +1,17 @@
-<header class="border-b border-neutral-200 bg-white">
+<header class="sticky top-0 z-30 border-b border-neutral-200 bg-white/90 backdrop-blur">
   <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
     <a href="/" class="text-xl font-bold tracking-tight text-neutral-900">NARA</a>
     <div class="flex items-center gap-6 text-sm font-medium text-neutral-700">
       <a href="/" class="hover:text-neutral-950">Home</a>
       <a href="/koleksi" class="hover:text-neutral-950">Koleksi</a>
-      <a href="/cart" class="hover:text-neutral-950">Keranjang</a>
+      <button
+        id="open-cart-drawer"
+        type="button"
+        class="inline-flex items-center gap-2 rounded-full border border-neutral-200 px-3.5 py-1.5 text-sm font-medium text-neutral-900 hover:bg-neutral-100"
+      >
+        <span>Keranjang</span>
+        <span id="cart-badge" class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-neutral-900 px-1.5 text-xs text-white">0</span>
+      </button>
     </div>
   </nav>
 </header>
