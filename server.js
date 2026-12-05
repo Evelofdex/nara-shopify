@@ -25,7 +25,7 @@ app.use('/cart', cartRouter);
 app.use((req, res) => {
   res.status(404).render('pages/home', {
     title: 'Halaman Tidak Ditemukan | Nara',
-    products: [],
+    collections: [],
     error: 'Halaman tidak ditemukan.',
   });
 });

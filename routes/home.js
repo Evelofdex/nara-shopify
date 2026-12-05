@@ -1,20 +1,20 @@
 const express = require('express');
-const { getProducts } = require('../lib/shopify');
+const { getCollectionsWithProducts } = require('../lib/shopify');
 
 const router = express.Router();
 
 router.get('/', async (req, res) => {
   try {
-    const products = await getProducts(8);
+    const collections = await getCollectionsWithProducts(12, 24);
     res.render('pages/home', {
       title: 'Nara — Landing Page',
-      products,
+      collections,
       error: null,
     });
   } catch (err) {
     res.render('pages/home', {
       title: 'Nara — Landing Page',
-      products: [],
+      collections: [],
       error: err.message,
     });
   }

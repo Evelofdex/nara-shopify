@@ -2,6 +2,29 @@ import * as THREE from 'three';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+// 0. Intro Split Curtain: "Selamat Datang di Nara" lalu belah dua masuk ke Home
+(function initIntroReveal() {
+  const overlay = document.getElementById('intro-overlay');
+  const left = document.getElementById('intro-left');
+  const right = document.getElementById('intro-right');
+  const text = document.getElementById('intro-text');
+  if (!overlay || !left || !right || !text) return;
+
+  setTimeout(() => {
+    text.classList.add('opacity-0', 'scale-95');
+
+    setTimeout(() => {
+      overlay.classList.add('pointer-events-none');
+      left.classList.add('-translate-x-full');
+      right.classList.add('translate-x-full');
+
+      setTimeout(() => {
+        overlay.style.display = 'none';
+      }, 1050);
+    }, 300);
+  }, 900);
+})();
+
 // 1. Hero 3D: load /models/tas/sling.glb, auto-spin horizontal + interaksi saat kursor melewati area tas
 let heroAutoSpin = 0.004;   // kecepatan putar otomatis horizontal
 let heroSensitivityX = 3.5; // sensitivitas gerak kiri-kanan saat kursor di area tas
@@ -58,7 +81,7 @@ let heroSmoothness = 0.08;  // kehalusan respon (0.01 - 1.0)
 
       model.scale.setScalar(scale);
       model.position.sub(center.multiplyScalar(scale));
-      model.position.y += 0.65; // sedikit di atas teks bawah
+      model.position.y += 0.73; // sedikit di atas teks bawah
 
       scene.add(model);
       if (placeholder) placeholder.style.display = 'none';
@@ -157,4 +180,39 @@ let heroSmoothness = 0.08;  // kehalusan respon (0.01 - 1.0)
 
   window.addEventListener('scroll', updateStoryScroll, { passive: true });
   updateStoryScroll();
+})();
+
+// 3. Product Card 3D Parallax: kartu miring 3D + gambar depth mengikuti kursor saat hover
+let productTiltMax = 10;          // kemiringan 3D maksimal (derajat)
+let productParallaxStrength = 14; // jarak geser gambar (px)
+let productParallaxScale = 1.08;  // zoom gambar saat hover agar tepi tetap rapi
+
+(function initProductParallax() {
+  const cards = document.querySelectorAll('.product-parallax-card');
+  cards.forEach((card) => {
+    const img = card.querySelector('.product-parallax-img');
+    if (!img) return;
+
+    card.style.transformStyle = 'preserve-3d';
+    card.style.transition = 'transform 150ms ease-out, box-shadow 150ms ease-out';
+
+    card.addEventListener('pointermove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+
+      const rotX = (-ny * productTiltMax * 2).toFixed(2);
+      const rotY = (nx * productTiltMax * 2).toFixed(2);
+      const moveX = (-nx * productParallaxStrength).toFixed(2);
+      const moveY = (-ny * productParallaxStrength).toFixed(2);
+
+      card.style.transform = `perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+      img.style.transform = `translate3d(${moveX}px, ${moveY}px, 24px) scale(${productParallaxScale})`;
+    });
+
+    card.addEventListener('pointerleave', () => {
+      card.style.transform = '';
+      img.style.transform = '';
+    });
+  });
 })();
